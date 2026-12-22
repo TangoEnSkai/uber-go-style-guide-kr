@@ -1,5 +1,13 @@
 # CHANGELOG
 
+## 2026/12/23
+
+원문 기준: [2023-05-09](https://github.com/uber-go/guide/blob/master/CHANGELOG.md#2023-05-09)까지 반영 (변경 없음)
+
+- Zero-value Mutexes: Bad 예시를 원문과 동일하게 수정 (`smap` → `SMap`), 깨진 앵커 링크 수정
+- Use go.uber.org/atomic: 원문과 다른 리시버 표기 수정 (`f* foo` → `f *foo`)
+- Initializing Structs: 섹션 위치를 원문 순서와 일치하도록 이동
+
 ## 2026/06/07
 
 원문 기준: [2023-05-09](https://github.com/uber-go/guide/blob/master/CHANGELOG.md#2023-05-09)까지 반영

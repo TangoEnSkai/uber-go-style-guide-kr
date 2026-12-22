@@ -76,7 +76,7 @@ row before the </tbody></table> line.
     - [인터페이스에 대한 포인터 (Pointers to Interfaces)](#인터페이스에-대한-포인터-pointers-to-interfaces)
     - [인터페이스 컴플라이언스 검증 (Verify Interface Compliance)](#인터페이스-컴플라이언스-검증-verify-interface-compliance)
     - [리시버(Receivers)와 인터페이스(Interfaces)](#리시버receivers와-인터페이스interfaces)
-    - [제로 값 뮤텍스(Zero-value Mutexes)는 유효하다 (Zero-value Mutexes are Valid)](#제로-값-뮤텍스zero-value-mutexes는-유효하다-zero-value-mutexes-are-valid)
+    - [제로 값 뮤텍스는 유효하다 (Zero-value Mutexes are Valid)](#제로-값-뮤텍스는-유효하다-zero-value-mutexes-are-valid)
     - [바운더리에서 슬라이스 및 맵 복사 (Copy Slices and Maps at Boundaries)](#바운더리에서-슬라이스-및-맵-복사-copy-slices-and-maps-at-boundaries)
       - [슬라이스와 맵 수신](#슬라이스와-맵-수신)
       - [슬라이스와 맵 반환](#슬라이스와-맵-반환)
@@ -125,16 +125,16 @@ row before the </tbody></table> line.
     - [최상위 변수 선언 (Top-level Variable Declarations)](#최상위-변수-선언-top-level-variable-declarations)
     - [수출되지 않은 전역에 _을 붙여라 (Prefix Unexported Globals with _)](#수출되지-않은-전역에-_을-붙여라-prefix-unexported-globals-with-_)
     - [구조체에서의 임베딩 (Embedding in Structs)](#구조체에서의-임베딩-embedding-in-structs)
-    - [구조체 초기화 (Initializing Structs)](#구조체-초기화-initializing-structs)
-      - [구조체 초기화를 위해 필드를 사용하라 (Use Field Names to initialize Structs)](#구조체-초기화를-위해-필드를-사용하라-use-field-names-to-initialize-structs)
-      - [구조체의 제로 값 필드 생략 (Omit Zero Value Fields in Structs)](#구조체의-제로-값-필드-생략-omit-zero-value-fields-in-structs)
-      - [제로 값 구조체에 `var` 사용 (Use `var` for Zero Value Structs)](#제로-값-구조체에-var-사용-use-var-for-zero-value-structs)
-      - [구조체 참조 초기화 (Initializing Struct References)](#구조체-참조-초기화-initializing-struct-references)
     - [지역 변수 선언 (Local Variable Declarations)](#지역-변수-선언-local-variable-declarations)
     - [nil은 유효한 슬라이스 (nil is a valid slice)](#nil은-유효한-슬라이스-nil-is-a-valid-slice)
     - [변수의 범위를 줄여라 (Reduce Scope of Variables)](#변수의-범위를-줄여라-reduce-scope-of-variables)
     - [Naked 매개변수를 피하라 (Avoid Naked Parameters)](#naked-매개변수를-피하라-avoid-naked-parameters)
     - [이스케이핑을 피하기 위해 원시 문자 리터럴 사용 (Use Raw String Literals to Avoid Escaping)](#이스케이핑을-피하기-위해-원시-문자-리터럴-사용-use-raw-string-literals-to-avoid-escaping)
+    - [구조체 초기화 (Initializing Structs)](#구조체-초기화-initializing-structs)
+      - [구조체 초기화를 위해 필드를 사용하라 (Use Field Names to initialize Structs)](#구조체-초기화를-위해-필드를-사용하라-use-field-names-to-initialize-structs)
+      - [구조체의 제로 값 필드 생략 (Omit Zero Value Fields in Structs)](#구조체의-제로-값-필드-생략-omit-zero-value-fields-in-structs)
+      - [제로 값 구조체에 `var` 사용 (Use `var` for Zero Value Structs)](#제로-값-구조체에-var-사용-use-var-for-zero-value-structs)
+      - [구조체 참조 초기화 (Initializing Struct References)](#구조체-참조-초기화-initializing-struct-references)
     - [Map 초기화 (Initializing Maps)](#map-초기화-initializing-maps)
     - [Printf외부의 문자열 형식 (Format Strings outside Printf)](#printf외부의-문자열-형식-format-strings-outside-printf)
     - [Printf-스타일 함수의 이름 (Naming Printf-style Functions)](#printf-스타일-함수의-이름-naming-printf-style-functions)
@@ -329,7 +329,7 @@ Effective Go에 [Pointers vs. Values]에 대한 좋은 글이 있으니 참고�
 
   [Pointers vs. Values]: https://go.dev/doc/effective_go#pointers_vs_values
 
-### 제로 값 뮤텍스(Zero-value Mutexes)는 유효하다
+### 제로 값 뮤텍스는 유효하다 (Zero-value Mutexes are Valid)
 
 `sync.Mutex` 및 `sync.RWMutex`의 제로 값(zero-value)은 유효하므로 뮤텍스에 대한 포인터가 거의 필요하지 않다.
 
@@ -354,26 +354,26 @@ mu.Lock()
 </tbody></table>
 
 포인터로 구조체를 사용하는 경우, 뮤텍스는 포인터가 아닌 필드여야 한다.
-구조체를 내보내지 않는 경우라도(not exported), 구조체에 뮤텍스를 포함하지 마십시오.
+구조체를 내보내지 않는 경우라도(not exported), 구조체에 뮤텍스를 임베드하지 마라.
 
 <table>
 <tbody>
 <tr><td>
 
 ```go
-type smap struct {
-  sync.Mutex // 오직 비공개(unexported) 타입에서만 사용
+type SMap struct {
+  sync.Mutex
 
   data map[string]string
 }
 
-func newSMap() *smap {
-  return &smap{
+func NewSMap() *SMap {
+  return &SMap{
     data: make(map[string]string),
   }
 }
 
-func (m *smap) Get(k string) string {
+func (m *SMap) Get(k string) string {
   m.Lock()
   defer m.Unlock()
 
@@ -405,8 +405,6 @@ func (m *SMap) Get(k string) string {
 ```
 
 </td></tr>
-
-</tr>
 <tr>
 <td>`Mutex` 필드와 `Lock` 및 `Unlock` 메서드는 의도하지 않게, `SMap`의 Exported API의 일부이다. </td>
 <td>뮤텍스와 해당 메서드는 호출자에게는 숨겨진 SMap의 구현 세부 정보다.</td>
@@ -1253,7 +1251,7 @@ type foo struct {
   running int32  // atomic
 }
 
-func (f* foo) start() {
+func (f *foo) start() {
   if atomic.SwapInt32(&f.running, 1) == 1 {
      // already running…
      return
@@ -2784,7 +2782,7 @@ type Client struct {
 
 임베딩은 기능을 추가하거나 의미적으로 적절한 방식으로 기능을 증강하는 등 실질적인 이점을 제공해야 한다. 사용자에게 부정적인 영향을 미쳐서는 안 된다. ([공개 구조체에서 내장 타입들 사용하지 않기](#공개-구조체public-struct에서-내장-타입들embedding-types-사용하지-않기-avoid-embedding-types-in-public-structs) 참고)
 
-예외: 뮤텍스는 비공개 타입에서도 임베드해서는 안 된다. ([제로 값 뮤텍스는 유효하다](#제로-값-뮤텍스zero-value-mutexes는-유효하다-zero-value-mutexes-are-valid) 참고)
+예외: 뮤텍스는 비공개 타입에서도 임베드해서는 안 된다. ([제로 값 뮤텍스는 유효하다](#제로-값-뮤텍스는-유효하다-zero-value-mutexes-are-valid) 참고)
 
 임베딩은 다음과 같은 경우에 **해서는 안 된다**:
 
@@ -2894,144 +2892,6 @@ type Client struct {
     buf bytes.Buffer
     url url.URL
 }
-```
-
-</td></tr>
-</tbody></table>
-
-### 구조체 초기화 (Initializing Structs)
-
-#### 구조체 초기화를 위해 필드를 사용하라 (Use Field Names to initialize Structs)
-
-구조체를 초기화할 때는 거의 항상 필드 이름을 지정해야 한다. 이는 현재 [`go vet`]에 의해 강제된다.
-
-  [`go vet`]: https://pkg.go.dev/cmd/vet
-
-<table>
-<thead><tr><th>Bad</th><th>Good</th></tr></thead>
-<tbody>
-<tr><td>
-
-```go
-k := User{"John", "Doe", true}
-```
-
-</td><td>
-
-```go
-k := User{
-    FirstName: "John",
-    LastName: "Doe",
-    Admin: true,
-}
-```
-
-</td></tr>
-</tbody></table>
-
-예외: 테스트 테이블에서 필드명은 3개 이하일 때 생략될 수 있다.
-
-```go
-tests := []struct{
-  op Operation
-  want string
-}{
-  {Add, "add"},
-  {Subtract, "subtract"},
-}
-```
-
-#### 구조체의 제로 값 필드 생략 (Omit Zero Value Fields in Structs)
-
-필드 이름으로 구조체를 초기화할 때, 의미있는 컨텍스트를 제공하지 않는 한 제로 값을 가진 필드는 생략하라. 그렇지 않으면 Go가 자동으로 해당 필드를 제로 값으로 설정하게 하라.
-
-<table>
-<thead><tr><th>Bad</th><th>Good</th></tr></thead>
-<tbody>
-<tr><td>
-
-```go
-user := User{
-  FirstName: "John",
-  LastName: "Doe",
-  MiddleName: "",
-  Admin: false,
-}
-```
-
-</td><td>
-
-```go
-user := User{
-  FirstName: "John",
-  LastName: "Doe",
-}
-```
-
-</td></tr>
-</tbody></table>
-
-해당 컨텍스트에서 기본값인 값을 생략하면 독자에게 불필요한 노이즈를 줄여준다. 의미있는 값만 명시하라.
-
-필드 이름이 의미있는 컨텍스트를 제공하는 경우에는 제로 값을 포함하라. 예를 들어, [테스트 테이블](#테스트-테이블-test-tables)의 테스트 케이스는 제로 값이더라도 필드 이름으로부터 이점을 얻을 수 있다.
-
-```go
-tests := []struct{
-  give string
-  want int
-}{
-  {give: "0", want: 0},
-  // ...
-}
-```
-
-#### 제로 값 구조체에 `var` 사용 (Use `var` for Zero Value Structs)
-
-구조체 선언에서 모든 필드가 생략될 때는 `var` 형식으로 구조체를 선언하라.
-
-<table>
-<thead><tr><th>Bad</th><th>Good</th></tr></thead>
-<tbody>
-<tr><td>
-
-```go
-user := User{}
-```
-
-</td><td>
-
-```go
-var user User
-```
-
-</td></tr>
-</tbody></table>
-
-이렇게 하면 제로 값 구조체와 비제로 필드를 가진 구조체를 구분할 수 있으며, [map 초기화](#map-초기화-initializing-maps)에 대해 생성된 구분과 유사하고, 빈 슬라이스 선언 방식과도 일치한다.
-
-#### 구조체 참조 초기화 (Initializing Struct References)
-
-구조체 참조(struct reference)를 초기화 할 때, `new(T)`대신에 `&T{}`을 사용하여 구조체 초기화와 일관성을 가지도록 하라.
-
-<table>
-<thead><tr><th>Bad</th><th>Good</th></tr></thead>
-<tbody>
-<tr><td>
-
-```go
-sval := T{Name: "foo"}
-
-// inconsistent
-sptr := new(T)
-sptr.Name = "bar"
-```
-
-</td><td>
-
-```go
-sval := T{Name: "foo"}
-
-sptr := &T{Name: "bar"}
 ```
 
 </td></tr>
@@ -3348,6 +3208,144 @@ wantError := "unknown name:\"test\""
 
 ```go
 wantError := `unknown error:"test"`
+```
+
+</td></tr>
+</tbody></table>
+
+### 구조체 초기화 (Initializing Structs)
+
+#### 구조체 초기화를 위해 필드를 사용하라 (Use Field Names to initialize Structs)
+
+구조체를 초기화할 때는 거의 항상 필드 이름을 지정해야 한다. 이는 현재 [`go vet`]에 의해 강제된다.
+
+  [`go vet`]: https://pkg.go.dev/cmd/vet
+
+<table>
+<thead><tr><th>Bad</th><th>Good</th></tr></thead>
+<tbody>
+<tr><td>
+
+```go
+k := User{"John", "Doe", true}
+```
+
+</td><td>
+
+```go
+k := User{
+    FirstName: "John",
+    LastName: "Doe",
+    Admin: true,
+}
+```
+
+</td></tr>
+</tbody></table>
+
+예외: 테스트 테이블에서 필드명은 3개 이하일 때 생략될 수 있다.
+
+```go
+tests := []struct{
+  op Operation
+  want string
+}{
+  {Add, "add"},
+  {Subtract, "subtract"},
+}
+```
+
+#### 구조체의 제로 값 필드 생략 (Omit Zero Value Fields in Structs)
+
+필드 이름으로 구조체를 초기화할 때, 의미있는 컨텍스트를 제공하지 않는 한 제로 값을 가진 필드는 생략하라. 그렇지 않으면 Go가 자동으로 해당 필드를 제로 값으로 설정하게 하라.
+
+<table>
+<thead><tr><th>Bad</th><th>Good</th></tr></thead>
+<tbody>
+<tr><td>
+
+```go
+user := User{
+  FirstName: "John",
+  LastName: "Doe",
+  MiddleName: "",
+  Admin: false,
+}
+```
+
+</td><td>
+
+```go
+user := User{
+  FirstName: "John",
+  LastName: "Doe",
+}
+```
+
+</td></tr>
+</tbody></table>
+
+해당 컨텍스트에서 기본값인 값을 생략하면 독자에게 불필요한 노이즈를 줄여준다. 의미있는 값만 명시하라.
+
+필드 이름이 의미있는 컨텍스트를 제공하는 경우에는 제로 값을 포함하라. 예를 들어, [테스트 테이블](#테스트-테이블-test-tables)의 테스트 케이스는 제로 값이더라도 필드 이름으로부터 이점을 얻을 수 있다.
+
+```go
+tests := []struct{
+  give string
+  want int
+}{
+  {give: "0", want: 0},
+  // ...
+}
+```
+
+#### 제로 값 구조체에 `var` 사용 (Use `var` for Zero Value Structs)
+
+구조체 선언에서 모든 필드가 생략될 때는 `var` 형식으로 구조체를 선언하라.
+
+<table>
+<thead><tr><th>Bad</th><th>Good</th></tr></thead>
+<tbody>
+<tr><td>
+
+```go
+user := User{}
+```
+
+</td><td>
+
+```go
+var user User
+```
+
+</td></tr>
+</tbody></table>
+
+이렇게 하면 제로 값 구조체와 비제로 필드를 가진 구조체를 구분할 수 있으며, [map 초기화](#map-초기화-initializing-maps)에 대해 생성된 구분과 유사하고, 빈 슬라이스 선언 방식과도 일치한다.
+
+#### 구조체 참조 초기화 (Initializing Struct References)
+
+구조체 참조(struct reference)를 초기화 할 때, `new(T)`대신에 `&T{}`을 사용하여 구조체 초기화와 일관성을 가지도록 하라.
+
+<table>
+<thead><tr><th>Bad</th><th>Good</th></tr></thead>
+<tbody>
+<tr><td>
+
+```go
+sval := T{Name: "foo"}
+
+// inconsistent
+sptr := new(T)
+sptr.Name = "bar"
+```
+
+</td><td>
+
+```go
+sval := T{Name: "foo"}
+
+sptr := &T{Name: "bar"}
 ```
 
 </td></tr>
