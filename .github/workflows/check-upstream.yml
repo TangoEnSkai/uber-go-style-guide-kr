@@ -8,6 +8,7 @@ on:
 permissions:
   contents: write   # .github/upstream-sha.txt 커밋/푸시
   issues: write     # 원본 변경 감지 시 이슈 생성
+  actions: write    # 60일 비활동으로 인한 스케줄 자동 비활성화 방지
 
 jobs:
   check-upstream:
@@ -15,6 +16,13 @@ jobs:
     steps:
       - name: 리포 체크아웃
         uses: actions/checkout@v4
+
+      # 공개 리포의 schedule 은 60일간 활동이 없으면 GitHub 가 자동으로 끈다.
+      # 매 실행마다 enable 을 호출해 비활동 기간을 초기화한다.
+      - name: 스케줄 활성 상태 유지
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/check-upstream.yml/enable"
 
       - name: 원본 CHANGELOG 가져오기
         id: upstream
